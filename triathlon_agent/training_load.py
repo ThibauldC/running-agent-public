@@ -228,6 +228,9 @@ RUN_BUILD_RISING_PCT = 10.0
 # Planned-week run caps: ~+10% km / minutes, ~+15% descent, long run
 # max(+15 min, +15%) over the longest non-race run of the last 28 days.
 RUN_CAP_PCT = 10.0
+RUN_LOAD_WEEKS = 12
+# Completed weeks (about 90 days) behind the run-cap baseline.
+RUN_CAP_BASELINE_WEEKS = 12
 DESCENT_CAP_PCT = 15.0
 LONG_RUN_CAP_MIN = 15.0
 LONG_RUN_CAP_PCT = 15.0
@@ -1266,18 +1269,25 @@ def _run_week_caps(
     *,
     last: dict[str, Any] | None,
     recent4: list[dict[str, Any]],
+    recent12: list[dict[str, Any]],
     longest_28: float,
     longest_56: float,
     return_from_break: dict[str, Any] | None,
 ) -> dict[str, Any]:
     """Suggested run caps for the planned week (never a template number)."""
 
-    def avg(key: str) -> float:
-        return mean(row[key] for row in recent4) if recent4 else 0.0
+    def avg(rows: list[dict[str, Any]], key: str) -> float:
+        return mean(row[key] for row in rows) if rows else 0.0
 
-    base_km = max(last["run_km"] if last else 0.0, avg("run_km"))
-    base_min = max(last["run_minutes"] if last else 0.0, avg("run_minutes"))
-    base_descent = max(last["elevation_loss_m"] if last else 0.0, avg("elevation_loss_m"))
+    # Tolerance is the larger of last week, the 4-week and the 12-week mean, so one
+    # light or work-constrained week never drags the cap below what the athlete
+    # has handled over the last ~3 months.
+    def base(key: str) -> float:
+        return max(last[key] if last else 0.0, avg(recent4, key), avg(recent12, key))
+
+    base_km = base("run_km")
+    base_min = base("run_minutes")
+    base_descent = base("elevation_loss_m")
     basis: list[str] = []
     if base_km > 0 or base_min > 0:
         max_km: float | None = round(max(base_km * (1 + RUN_CAP_PCT / 100), RUN_CAP_FLOOR_KM), 1)
@@ -1286,7 +1296,7 @@ def _run_week_caps(
             max(base_descent * (1 + DESCENT_CAP_PCT / 100), DESCENT_CAP_FLOOR_M)
         )
         basis.append(
-            f"+{RUN_CAP_PCT:g}% km/min and +{DESCENT_CAP_PCT:g}% D- over the larger of last week and the 4-week average"
+            f"+{RUN_CAP_PCT:g}% km/min and +{DESCENT_CAP_PCT:g}% D- over the larger of last week, the 4-week and the 12-week average"
         )
     else:
         max_km = max_min = max_descent = None
@@ -1332,9 +1342,10 @@ def assess_run_load(
     planning_date: date,
     *,
     week_start: date | None = None,
-    weeks: int = 8,
+    weeks: int = RUN_LOAD_WEEKS,
     race_dates: set[str] | None = None,
     return_from_break: dict[str, Any] | None = None,
+    planned_sessions: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Run km / time / D+ / D- per calendar week, longest-run trends, ACWR and caps.
 
@@ -1344,7 +1355,11 @@ def assess_run_load(
     planned_start = week_start or _planned_week_start(planning_date)
     week_rows = []
     for window in calendar_weeks(
-        planned_start, activities, weeks=weeks, planning_date=planning_date
+        planned_start,
+        activities,
+        weeks=weeks,
+        planning_date=planning_date,
+        planned_sessions=planned_sessions,
     ):
         runs = [item for item in window["activities"] if item.get("type") in RUN_TYPES]
         training_runs = [item for item in runs if not is_race_activity(item, race_dates)]
@@ -1371,6 +1386,7 @@ def assess_run_load(
     last = completed[-1] if completed else None
     prior = completed[-5:-1]
     recent4 = completed[-4:]
+    recent12 = completed[-RUN_CAP_BASELINE_WEEKS:]
 
     def avg(rows: list[dict[str, Any]], key: str) -> float:
         return round(mean(row[key] for row in rows), 1) if rows else 0.0
@@ -1450,6 +1466,7 @@ def assess_run_load(
         "week_caps": _run_week_caps(
             last=last,
             recent4=recent4,
+            recent12=recent12,
             longest_28=longest_28,
             longest_56=longest_56,
             return_from_break=return_from_break,
@@ -2435,6 +2452,7 @@ def assess_training_load(
     holidays: list[dict[str, Any]] | None = None,
     week_start: date | None = None,
     sport_settings: dict[str, Any] | None = None,
+    planned_sessions: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """All training-load signals. `races` must be the Intervals-derived snapshot races."""
     planned_start = week_start or _planned_week_start(planning_date)
@@ -2481,6 +2499,7 @@ def assess_training_load(
         week_start=planned_start,
         race_dates=race_dates,
         return_from_break=return_from_break,
+        planned_sessions=planned_sessions,
     )
     efficiency = assess_efficiency_trend(activities, planning_date)
     overreaching = assess_overreaching(

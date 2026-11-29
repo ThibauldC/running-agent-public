@@ -2395,6 +2395,7 @@ def normalize_snapshot(
         holidays=holidays,
         week_start=week_start,
         sport_settings=sport_settings_map,
+        planned_sessions=running_week_sessions or None,
     )
     threshold_testing = assess_threshold_testing(
         athlete_profile=athlete_profile,

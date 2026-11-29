@@ -343,6 +343,27 @@ class RunLoadTests(unittest.TestCase):
             self.assertIn(key, caps)
         self.assertEqual(caps["max_long_run_min"], 105)
 
+    def test_sunday_planning_counts_finished_week_and_12_week_baseline(self) -> None:
+        sunday, next_monday = date(2026, 11, 29), date(2026, 11, 30)
+        # Steady ~240-minute weeks, an empty week 2 weeks back, then a 256-minute week ending on the planning Sunday.
+        def run(day: date, minutes: float, km: float, key: str) -> dict:
+            return {**_act(0, minutes=minutes, km=km), "start_date_local": f"{day}T08:00:00", "id": key}
+
+        activities = [
+            run(sunday - timedelta(days=7 * w + d), 80, 15, f"w{w}d{d}")
+            for w in range(2, 11) if w != 2 for d in (0, 2, 4)
+        ]
+        activities += [run(sunday - timedelta(days=d), 64, 11.6, f"last{d}") for d in (0, 2, 4, 6)]
+        planned = [{"date": sunday.isoformat(), "discipline": "Run"}]
+        without = assess_run_load(activities, sunday, week_start=next_monday)
+        with_plan = assess_run_load(activities, sunday, week_start=next_monday, planned_sessions=planned)
+        self.assertTrue(without["weeks"][-1]["partial"])
+        self.assertFalse(with_plan["weeks"][-1]["partial"])
+        self.assertGreater(with_plan["week_caps"]["max_run_km"], without["week_caps"]["max_run_km"])
+        # Baseline is the larger of last week, 4-week mean and 12-week mean (+10%).
+        twelve = [w for w in with_plan["weeks"] if not w["partial"]][-12:]
+        self.assertGreaterEqual(with_plan["week_caps"]["max_run_min"], round(sum(w["run_minutes"] for w in twelve) / len(twelve) * 1.1))
+
     def test_races_are_excluded_from_longest_run(self) -> None:
         activities = [_act(offset, minutes=70) for offset in range(2, 28, 3)]
         activities.append(_act(4, minutes=180, km=32, name="Trail race 30k"))

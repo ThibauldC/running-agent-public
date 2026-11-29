@@ -4,7 +4,7 @@ This file is for coding agents operating in this repository.
 
 ## Project Summary
 
-- Python 3.11+, standard library only
+- Python 3.11+ (run via uv), standard library only
 - Main package: `triathlon_agent/`
 - Tests: `unittest`
 - Runtime: local CLI + JSON artifacts + prompt/spec files
@@ -26,7 +26,7 @@ This file is for coding agents operating in this repository.
 ## Setup Notes
 
 - No `pyproject.toml`, `requirements.txt`, or third-party dependencies.
-- Prefer `python3` everywhere.
+- Use `uv run python` (never bare `python3`) everywhere.
 - Keep the standard-library-only approach unless explicitly asked otherwise.
 
 ## Primary Commands
@@ -34,42 +34,42 @@ This file is for coding agents operating in this repository.
 ### Run tests
 
 - Full suite:
-  - `python3 -m unittest discover -s tests -v`
+  - `uv run python -m unittest discover -s tests -v`
 - Single test module:
-  - `python3 -m unittest tests.test_workflow -v`
+  - `uv run python -m unittest tests.test_workflow -v`
 - Single test class:
-  - `python3 -m unittest tests.test_workflow.WorkflowTests -v`
+  - `uv run python -m unittest tests.test_workflow.WorkflowTests -v`
 - Single test method:
-  - `python3 -m unittest tests.test_workflow.WorkflowTests.test_prepare_and_finalize_support_agent_orchestration -v`
+  - `uv run python -m unittest tests.test_workflow.WorkflowTests.test_prepare_and_finalize_support_agent_orchestration -v`
 
 ### Compile / syntax-check Python
 
 - Compile package and tests:
-  - `python3 -m compileall triathlon_agent tests`
+  - `uv run python -m compileall triathlon_agent tests`
 
 ### Validate JSON manually
 
-- `python3 -m json.tool data/weekly_checkin.json > /tmp/weekly_checkin.validated.json`
+- `uv run python -m json.tool data/weekly_checkin.json > /tmp/weekly_checkin.validated.json`
 
 ### Run CLI in mock mode
 
 - Prepare a run:
-  - `python3 -m triathlon_agent.cli prepare-run --mode mock --athlete-profile fixtures/athlete_profile.json --weekly-checkin fixtures/weekly_checkin.json`
+  - `uv run python -m triathlon_agent.cli prepare-run --mode mock --athlete-profile fixtures/athlete_profile.json --weekly-checkin fixtures/weekly_checkin.json`
 - Full stub workflow:
-  - `python3 -m triathlon_agent.cli plan-week --mode mock --athlete-profile fixtures/athlete_profile.json --weekly-checkin fixtures/weekly_checkin.json`
+  - `uv run python -m triathlon_agent.cli plan-week --mode mock --athlete-profile fixtures/athlete_profile.json --weekly-checkin fixtures/weekly_checkin.json`
 - Approve mock run:
-  - `python3 -m triathlon_agent.cli approve runs/<run_id> --mode mock --dry-run`
+  - `uv run python -m triathlon_agent.cli approve runs/<run_id> --mode mock --dry-run`
 
 ### Run CLI in live mode
 
 - Prepare live run:
-  - `python3 -m triathlon_agent.cli prepare-run --mode live --athlete-profile data/athlete_profile.json --weekly-checkin data/weekly_checkin.json`
+  - `uv run python -m triathlon_agent.cli prepare-run --mode live --athlete-profile data/athlete_profile.json --weekly-checkin data/weekly_checkin.json`
 - Finalize a prepared run:
-  - `python3 -m triathlon_agent.cli finalize-run runs/<run_id>`
+  - `uv run python -m triathlon_agent.cli finalize-run runs/<run_id>`
 - Push approved run:
-  - `python3 -m triathlon_agent.cli approve runs/<run_id> --mode live`
+  - `uv run python -m triathlon_agent.cli approve runs/<run_id> --mode live`
 - Safer live push preview:
-  - `python3 -m triathlon_agent.cli approve runs/<run_id> --mode live --dry-run`
+  - `uv run python -m triathlon_agent.cli approve runs/<run_id> --mode live --dry-run`
 
 ## No Dedicated Lint / Formatter
 
@@ -155,9 +155,9 @@ This file is for coding agents operating in this repository.
 
 ## Verification Checklist Before Finishing
 
-- Run `python3 -m compileall triathlon_agent tests`
-- Run `python3 -m unittest discover -s tests -v`
-- If JSON templates or fixtures changed, validate them with `python3 -m json.tool`
+- Run `uv run python -m compileall triathlon_agent tests`
+- Run `uv run python -m unittest discover -s tests -v`
+- If JSON templates or fixtures changed, validate them with `uv run python -m json.tool`
 - If CLI behavior changed, verify at least one representative command manually
 - If contracts changed, ensure schemas, validators, and report rendering all agree
 
