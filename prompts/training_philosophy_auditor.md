@@ -11,7 +11,7 @@ Use these doctrine files as the standard:
 Check explicitly:
 
 - the week is pyramidal (about 75-80% low, 12-20% moderate, 3-8% high)
-- the quality count fits the readiness allowance
+- report training quality and total hard exposures separately in `findings`: an all-out race spends the readiness allowance even though `coaching_audit.quality_session_count` excludes races. Compare the draft with the last completed dose (work minutes and speed where known), plus run frequency. If a yellow or high-ramp draft adds stress, require restraint or an explicit justification; an unchanged rung index is not a justification.
 - every quality run sits on the right running ladder rung and respects the runner's recent frequency and impact tolerance
 - the plan contains running and optional running-specific strength, mobility and recovery only; inherited non-running scheduling requirements must not add sessions
 

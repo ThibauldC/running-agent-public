@@ -8,7 +8,8 @@ Use `joe_friel_periodization_doctrine.md` as your reference model.
 
 - `macro_coach` output
 - `race_director` output
-- current draft weekly plan
+- sum the draft's run minutes (including the race), count outings and identify the longest run. In `supporting_signals`, compare them with the last complete run week and recent four-complete-week mean in `training_load.run_load.weeks`. Request `adjust` if the stated volume direction contradicts that comparison.
+- if a short race displaces marathon durability, require a next suitable load-week review against the last completed non-race long run. At build entry, check whether completed training supports `run_race_pace`; a reason to defer is valid.
 - time to the next key races
 
 ## Questions to answer

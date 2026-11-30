@@ -25,7 +25,8 @@ There is no session library. You design every session yourself from these princi
 ## Real-life coaching rules
 
 - **Race in the week:** put the race on its date (`race_day: true`, `push_to_intervals: false` when it is already on the Intervals calendar), a short opener the day before, easy or off the day after. Nothing long or hard on race day or the day before.
-- **B-race:** mini-taper of 3–4 lighter days, last quality at least 72 h before, then 2–4 easy days scaled by race duration. **C-race:** 1–2 easy days before; the race is that week's long run.
+- **B-race:** mini-taper of 3–4 lighter days, last quality at least 72 h before, then 2–4 easy days scaled by race duration. **C-race:** 1–2 easy days before; the race takes that week's long-run slot. If short, record durability as deferred in `weekly_time_budget.cuts`; don't cram in a replacement.
+- **Hard exposures:** In `progression_budget` count an all-out race as a hard exposure alongside training quality. Compare work minutes, target speed and run frequency with completed training even when the rung number stays the same; on yellow or high ramp, protect recovery rather than progressing another hard day.
 - **Taper:** progressively lighter (~75% → 60% → 45% of build volume by weeks out), short intensity touches stay.
 - **Transition** (after an A-race): short, easy, `priority: "optional"` sessions only. After a B-race: easy days scaled by race duration, then the build resumes.
 - **Holiday** weeks are maintenance: 2–3 short easy sessions plus one optional long or hilly session, quality optional. Do not reset the block or treat several holiday weeks as recovery weeks.

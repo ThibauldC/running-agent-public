@@ -101,6 +101,22 @@ class PlanAuditTests(unittest.TestCase):
         snapshot["progression"]["last_dose_by_family"]["run_threshold"]["completed"] = False
         self.assertNotIn("no_progression", self._codes(sessions, snapshot=snapshot))
 
+    def test_same_rung_does_not_hide_run_dose_increase(self) -> None:
+        last = {"minutes": 15, "rung": 1, "completed": True}
+        session = _quality("Wednesday", minutes=20)
+        session["progression"]["rung"] = 1
+        for readiness, ramp, warn in (
+            ("yellow", "ok", True), ("green", "high", True), ("green", "ok", False),
+        ):
+            with self.subTest(readiness=readiness, ramp=ramp):
+                snapshot = {
+                    "progression": {"last_dose_by_family": {"run_threshold": last}},
+                    "training_load": {"ramp": {"status": ramp}},
+                }
+                performance = {**GREEN, "readiness_status": readiness}
+                codes = self._codes([session], snapshot=snapshot, performance=performance)
+                self.assertEqual("run_progression_under_strain" in codes, warn)
+
     def test_consecutive_quality_days(self) -> None:
         sessions = [_quality("Tuesday"), _quality("Wednesday", "bike_threshold")]
         self.assertIn("consecutive_quality_days", self._codes(sessions))

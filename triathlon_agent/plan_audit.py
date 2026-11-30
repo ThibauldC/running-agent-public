@@ -377,6 +377,7 @@ def audit_plan(
 
     last_doses = (snapshot.get("progression") or {}).get("last_dose_by_family") or {}
     rung_steps: list[str] = []
+    high_ramp = ((snapshot.get("training_load") or {}).get("ramp") or {}).get("status") == "high"
     for session in quality:
         progression = session.get("progression")
         if not progression:
@@ -400,6 +401,15 @@ def audit_plan(
         )
         if stepped and last.get("completed"):
             rung_steps.append(f"{family} rung")
+            if family.startswith("run_") and previous > 0 and (readiness == "yellow" or high_ramp):
+                findings.append(
+                    _finding(
+                        "run_progression_under_strain",
+                        f"{session['session_name']} progresses {family} (last completed {previous:g}', "
+                        f"planned {planned:g}') with {'a high ramp' if high_ramp else 'yellow readiness'}; "
+                        "hold the dose or explain the exception, including any race effort.",
+                    )
+                )
         if not (dose_week and readiness == "green" and last.get("completed")):
             continue
         # Holding a dose at the Daniels cap is correct, not a missed progression.

@@ -355,8 +355,10 @@ class RunLoadTests(unittest.TestCase):
         ]
         activities += [run(sunday - timedelta(days=d), 64, 11.6, f"last{d}") for d in (0, 2, 4, 6)]
         planned = [{"date": sunday.isoformat(), "discipline": "Run"}]
-        without = assess_run_load(activities, sunday, week_start=next_monday)
-        with_plan = assess_run_load(activities, sunday, week_start=next_monday, planned_sessions=planned)
+        with mock.patch("triathlon_agent.utils.date", wraps=date) as clock:
+            clock.today.return_value = sunday
+            without = assess_run_load(activities, sunday, week_start=next_monday)
+            with_plan = assess_run_load(activities, sunday, week_start=next_monday, planned_sessions=planned)
         self.assertTrue(without["weeks"][-1]["partial"])
         self.assertFalse(with_plan["weeks"][-1]["partial"])
         self.assertGreater(with_plan["week_caps"]["max_run_km"], without["week_caps"]["max_run_km"])

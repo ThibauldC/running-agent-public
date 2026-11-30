@@ -46,7 +46,7 @@ What this means in practice:
 
 ## 2. How many quality sessions
 
-A *quality session* is a run whose main purpose is moderate or high intensity: threshold, VO2max/I, race pace, or uphill threshold. A long run with a substantial race-intensity block counts as one. Threshold tests are not quality sessions.
+A *quality session* is a run whose main purpose is moderate or high intensity: threshold, VO2max/I, race pace, or uphill threshold. A long run with a substantial race-intensity block counts as one. Threshold tests are not quality sessions. An all-out race uses a hard day from the readiness allowance, even though the training-session count excludes races.
 
 The head coach chooses the number. `performance_doctor.intensity_allowance.max_quality_sessions` is the readiness ceiling:
 
@@ -170,7 +170,7 @@ Running durability means pace and efficient movement that hold late in a long ef
 - **Long-session duration progresses through the block and carries over between blocks** (from the last completed dose, not the block-week number). Descent exposure, race-effort blocks and steady finishes progress the same way, within the shared running-impact budget. Races do not count as the longest run. Without a recent long run, start from `run_load.week_caps.max_long_run_min`, never a template.
 - The long session is trimmed last when the athlete's hours bind, never first.
 - **Taper and race week:** taper length depends on the race distance (`race_selection.taper_days`: ~7 days for a 5k, ~10 for a 10k, half marathon or short trail, ~18 for a marathon or ultra trail). Volume drops progressively (taper ~60–70% of build volume, race week ~40–50%), short intensity touches stay, and nothing hard or long lands on race day or the day before.
-- **B-race mini-taper:** 3–4 lighter days, last quality at least 72 h before, 2–4 easy days after (scaled by race duration). **C-race:** 1–2 easy days before. A B/C trail race is the long run of its week.
+- **B-race mini-taper:** 3–4 lighter days, last quality at least 72 h before, 2–4 easy days after (scaled by race duration). **C-race:** 1–2 easy days before. A B/C trail race takes the long-run slot. Credit durability only for the time on feet it delivers; do not add a catch-up long run.
 - **Transition after an A-race** (a B-race gets 2–4 easy days, not a transition): easy, unstructured, optional sessions for `transition_days` (about 1 week after a half marathon, 2 weeks after an ultra or marathon). No quality, no tests.
 - **Holidays** (e.g. a multi-week summer holiday) are maintenance, not recovery: 2–3 short easy sessions plus one optional long or hilly session a week, quality optional. A hilly destination is a trail-camp opportunity when the athlete wants it. The week after a long holiday follows `return_from_break`.
 
